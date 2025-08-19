@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TomatoNet - Prediction</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --text-color: rgba(255, 255, 255, 0.9);
+            --text-color-muted: rgba(255, 255, 255, 0.6);
+            --accent-color: #4CAF50;
+            --accent-color-danger: #f44336; /* Warna merah untuk penyakit */
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #000000;
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        .particle { position: absolute; width: 4px; height: 4px; background: rgba(255, 255, 255, 0.3); border-radius: 50%; animation: particleFloat 8s linear infinite; }
+        @keyframes particleFloat { 0% { transform: translateY(100vh); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-10vh); opacity: 0; } }
+        .navbar { position: fixed; top: 20px; left: 0; width: 100%; z-index: 1000; display: flex; justify-content: center; }
+        .nav-items { display: flex; gap: 10px; align-items: center; padding: 8px; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 60px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2); }
+        .nav-item { display: flex; align-items: center; gap: 8px; color: var(--text-color); text-decoration: none; font-weight: 500; font-size: 16px; transition: all 0.3s ease; padding: 10px 20px; border-radius: 50px; }
+        .nav-item:hover, .nav-item.active { color: #000000; background: rgba(255, 255, 255, 0.8); }
+        .nav-icon { font-size: 22px; }
+        .main-container { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: stretch; min-height: 100vh; padding: 120px 60px 60px; max-width: 1200px; margin: 0 auto; }
+        .predict-left { display: flex; flex-direction: column; justify-content: space-between; }
+        .upload-box { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); text-align: center; cursor: pointer; transition: background 0.3s, border-color 0.3s; flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; margin-bottom: 20px; }
+        .upload-box:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); }
+        .upload-box .material-icons { font-size: 80px; color: var(--text-color-muted); }
+        .upload-box p { font-size: 1.2rem; font-weight: 500; }
+        input[type="file"] { display: none; }
+        .predict-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 15px; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); color: var(--text-color); font-size: 1.1rem; font-weight: 600; padding: 18px; width: 100%; cursor: pointer; transition: background 0.3s, border-color 0.3s; }
+        .predict-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.3); }
+        .predict-right { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+        .result-container { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; }
+        .progress-ring { width: 220px; height: 220px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#333 0%, #333 100%); position: relative; transition: background 0.5s ease; }
+        .progress-ring::before { content: ""; position: absolute; width: 85%; height: 85%; background: #000; border-radius: 50%; }
+        .progress-text { position: relative; font-size: 3rem; font-weight: 700; }
+        .result-label { font-size: 1.2rem; font-weight: 500; color: var(--text-color); margin-top: -10px; }
+        .prevention-box { width: 100%; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); padding: 25px; }
+        .prevention-box h3 { font-size: 1.3rem; margin-bottom: 10px; color: var(--text-color); }
+        .prevention-box p { color: var(--text-color-muted); line-height: 1.6; }
+        @media (max-width: 900px) { .main-container { grid-template-columns: 1fr; padding: 100px 30px 30px; gap: 40px; } .predict-left { height: 400px; } }
+        .footer {
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+        .social-links a {
+            color: var(--text-color-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+        .social-links a:hover {
+            color: var(--text-color);
+        }
+
+        /* --- CSS BARU UNTUK IKON SVG --- */
+        .social-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor; /* Membuat warna SVG mengikuti warna teks tautan */
+        }
+    </style>
+</head>
+<body>
+    <div class="particles"></div>
+    
+    <nav class="navbar">
+        <div class="nav-items">
+            <a href="index.html" class="nav-item">
+                <i class="material-icons nav-icon">home</i>
+                <span>Home</span>
+            </a>
+            <a href="predict.html" class="nav-item active">
+                <i class="material-icons nav-icon">search</i>
+                <span>Predict</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-container">
+        <div class="predict-left">
+            <label for="file-upload" class="upload-box">
+                <i class="material-icons">folder_open</i>
+                <p>Upload Your Image</p>
+            </label>
+            <input type="file" id="file-upload" accept="image/*">
+            <button class="predict-btn">Predict</button>
+        </div>
+
+        <div class="predict-right">
+            <div class="result-container">
+                <div class="progress-ring">
+                    <span class="progress-text">--%</span>
+                </div>
+            </div>
+            <div class="prevention-box">
+                <h3>Way to Prevent</h3>
+                <p id="prevention-text">Upload an image and click predict to see the disease and prevention method.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script>
+        const fileUpload = document.getElementById('file-upload');
+        const uploadBox = document.querySelector('.upload-box');
+        const predictBtn = document.querySelector('.predict-btn');
+        const progressRing = document.querySelector('.progress-ring');
+        const progressText = document.querySelector('.progress-text');
+        
+        const resultContainer = document.querySelector('.result-container');
+        const resultLabel = document.createElement('p');
+        resultLabel.className = 'result-label';
+        resultContainer.appendChild(resultLabel);
+        resultLabel.textContent = "Awaiting Image...";
+
+        // --- 1. DATA PENCEGAHAN ---
+        const preventionData = {
+            'Bacterial Spot': 'Remove infected plants to prevent spread. Ensure good air circulation around plants.',
+            'Early Blight': 'Apply fungicides preventively. Mulch around the base of the plants.',
+            'Late Blight': 'Ensure proper spacing for air flow. Water the soil, not the leaves.',
+            'Leaf Mold': 'Keep humidity low, especially in greenhouses. Prune lower leaves.',
+            'Septoria Leaf Spot': 'Remove and destroy infected leaves. Rotate crops every year.',
+            'Spider Mites': 'Use insecticidal soap or neem oil. Introduce natural predators like ladybugs.',
+            'Target Spot': 'Improve air circulation. Avoid overhead watering.',
+            'Yellow Leaf Curl Virus': 'Control whiteflies, which transmit the virus. Remove and destroy infected plants immediately.',
+            'Mosaic Virus': 'Control aphids. Do not use tobacco products near tomato plants.',
+            'Healthy': 'Your plant appears healthy. Continue to provide consistent watering and adequate sunlight.'
+        };
+
+        let model;
+        const CLASS_NAMES = ['Bacterial Spot', 'Early Blight', 'Late Blight', 'Leaf Mold', 'Septoria Leaf Spot', 'Spider Mites', 'Target Spot', 'Yellow Leaf Curl Virus', 'Mosaic Virus', 'Healthy'];
+
+        async function loadModel() {
+            console.log("Loading model...");
+            try {
+                model = await tf.loadGraphModel('model/model.json'); // Pastikan path ini benar
+                console.log("Model loaded successfully!");
+                predictBtn.disabled = false;
+                predictBtn.textContent = "Predict";
+            } catch (error) {
+                console.error("Failed to load model:", error);
+                predictBtn.textContent = "Model Failed to Load";
+            }
+        }
+        
+        predictBtn.disabled = true;
+        predictBtn.textContent = "Loading Model...";
+        loadModel();
+
+        let uploadedImage = null;
+        fileUpload.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (!uploadedImage) {
+                        uploadedImage = new Image();
+                        uploadedImage.style.width = '100%';
+                        uploadedImage.style.height = '100%';
+                        uploadedImage.style.objectFit = 'cover';
+                        uploadedImage.style.borderRadius = '20px';
+                        uploadBox.innerHTML = '';
+                        uploadBox.appendChild(uploadedImage);
+                    }
+                    uploadedImage.src = e.target.result;
+                    
+                    progressText.textContent = '--%';
+                    resultLabel.textContent = "Ready to Predict";
+                    progressRing.style.background = `conic-gradient(#333 0%, #333 100%)`;
+                    document.getElementById('prevention-text').textContent = 'Upload an image and click predict to see the disease and prevention method.';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        predictBtn.addEventListener('click', async () => {
+            if (!uploadedImage || !model) {
+                alert("Please upload an image first.");
+                return;
+            }
+            
+            predictBtn.disabled = true;
+            predictBtn.textContent = "Predicting...";
+
+            const tensor = tf.browser.fromPixels(uploadedImage)
+                .resizeNearestNeighbor([256, 256])
+                .toFloat()
+                .div(tf.scalar(255.0))
+                .expandDims();
+
+            const predictions = await model.predict(tensor).data();
+            
+            const highestProb = Math.max(...predictions);
+            const highestIndex = predictions.indexOf(highestProb);
+            const className = CLASS_NAMES[highestIndex];
+            const confidence = (highestProb * 100).toFixed(0);
+
+            updateUI(confidence, className);
+
+            tensor.dispose();
+            predictBtn.disabled = false;
+            predictBtn.textContent = "Predict";
+        });
+
+        // --- 2. FUNGSI UPDATE UI DIPERBARUI ---
+        function updateUI(confidence, className) {
+            // Ganti warna ring menjadi hijau jika sehat, merah jika sakit
+            const ringColor = (className === 'Healthy') ? 'var(--accent-color)' : 'var(--accent-color-danger)';
+            progressRing.style.background = `conic-gradient(${ringColor} ${confidence}%, #333 0)`;
+            progressText.textContent = `${confidence}%`;
+            resultLabel.textContent = className;
+            
+            // Perbarui teks pencegahan
+            const preventionTextElement = document.getElementById('prevention-text');
+            preventionTextElement.textContent = preventionData[className] || 'No prevention information available.';
+        }
+        
+        function createParticles() {
+            const particlesContainer = document.querySelector('.particles');
+            const particleCount = 70; 
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 8}s`;
+                particle.style.animationDuration = `${8 + Math.random() * 8}s`;
+                particlesContainer.appendChild(particle);
+            }
+        }
+        createParticles();
+    </script>
+
+    <footer class="footer">
+    <div class="social-links">
+        <a href="https://github.com/bisat19" target="_blank" rel="noopener noreferrer" title="GitHub">
+            <svg class="social-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+                <path d="M17.791,46.836C18.502,46.53,19,45.823,19,45v-5.4c0-0.197,0.016-0.402,0.041-0.61C19.027,38.994,19.014,38.997,19,39 c0,0-3,0-3.6,0c-1.5,0-2.8-0.6-3.4-1.8c-0.7-1.3-1-3.5-2.8-4.7C8.9,32.3,9.1,32,9.7,32c0.6,0.1,1.9,0.9,2.7,2c0.9,1.1,1.8,2,3.4,2 c2.487,0,3.82-0.125,4.622-0.555C21.356,34.056,22.649,33,24,33v-0.025c-5.668-0.182-9.289-2.066-10.975-4.975 c-3.665,0.042-6.856,0.405-8.677,0.707c-0.058-0.327-0.108-0.656-0.151-0.987c1.797-0.296,4.843-0.647,8.345-0.714 c-0.112-0.276-0.209-0.559-0.291-0.849c-3.511-0.178-6.541-0.039-8.187,0.097c-0.02-0.332-0.047-0.663-0.051-0.999 c1.649-0.135,4.597-0.27,8.018-0.111c-0.079-0.5-0.13-1.011-0.13-1.543c0-1.7,0.6-3.5,1.7-5c-0.5-1.7-1.2-5.3,0.2-6.6 c2.7,0,4.6,1.3,5.5,2.1C21,13.4,22.9,13,25,13s4,0.4,5.6,1.1c0.9-0.8,2.8-2.1,5.5-2.1c1.5,1.4,0.7,5,0.2,6.6c1.1,1.5,1.7,3.2,1.6,5 c0,0.484-0.045,0.951-0.11,1.409c3.499-0.172,6.527-0.034,8.204,0.102c-0.002,0.337-0.033,0.666-0.051,0.999 c-1.671-0.138-4.775-0.28-8.359-0.089c-0.089,0.336-0.197,0.663-0.325,0.98c3.546,0.046,6.665,0.389,8.548,0.689 c-0.043,0.332-0.093,0.661-0.151,0.987c-1.912-0.306-5.171-0.664-8.879-0.682C35.112,30.873,31.557,32.75,26,32.969V33 c2.6,0,5,3.9,5,6.6V45c0,0.823,0.498,1.53,1.209,1.836C41.37,43.804,48,35.164,48,25C48,12.318,37.683,2,25,2S2,12.318,2,25 C2,35.164,8.63,43.804,17.791,46.836z"></path>
+            </svg>
+            <span>bisat19</span>
+        </a>
+
+        <a href="https://www.linkedin.com/in/abisatya-hastarangga-pradana-bab13b244/" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+            <svg class="social-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M19,3H5C3.895,3,3,3.895,3,5v14c0,1.105,0.895,2,2,2h14c1.105,0,2-0.895,2-2V5C21,3.895,20.105,3,19,3z M9,17H6.477v-7H9 V17z M7.694,8.717c-0.771,0-1.286-0.514-1.286-1.2s0.514-1.2,1.371-1.2c0.771,0,1.286,0.514,1.286,1.2S8.551,8.717,7.694,8.717z M18,17h-2.442v-3.826c0-1.058-0.651-1.302-0.895-1.302s-1.058,0.163-1.058,1.302c0,0.163,0,3.826,0,3.826h-2.523v-7h2.523v0.977 C13.93,10.407,14.581,10,15.802,10C17.023,10,18,10.977,18,13.174V17z"></path>
+            </svg>
+            <span>Abisatya Hastarangga</span>
+        </a>
+    </div>
+</footer>
+</body>
+</html>

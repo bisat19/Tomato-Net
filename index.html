@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TomatoNet</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: auto;
+        }
+        .navbar { position: fixed; top: 20px; left: 0; width: 100%; z-index: 1000; display: flex; justify-content: center; }
+        .nav-items { display: flex; gap: 10px; align-items: center; padding: 8px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 60px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2); }
+        .nav-item { display: flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 500; font-size: 16px; transition: all 0.3s ease; padding: 10px 20px; border-radius: 50px; }
+        .nav-item:hover, .nav-item.active { color: #000000; background: rgba(255, 255, 255, 0.8); transform: translateY(-2px); }
+        .nav-icon { font-size: 22px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 120px 40px 40px; min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .content-left { z-index: 2; }
+
+        /* === PERUBAHAN DIMULAI DI SINI === */
+        .main-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            /* 1. Latar belakang diubah menjadi gradien putih ke biru es */
+            background: linear-gradient(180deg, #ffffff 30%, #d4f0ff 70%, #ffffff 95%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            /* Animasi glow tetap digunakan */
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        /* 2. Animasi glow diubah menjadi warna putih dan sian (biru es) */
+        @keyframes titleGlow {
+            0% { 
+                filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8)) 
+                        drop-shadow(0 0 20px rgba(175, 238, 238, 0.6));
+            }
+            100% { 
+                filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.9)) 
+                        drop-shadow(0 0 40px rgba(175, 238, 238, 0.8));
+            }
+        }
+        /* === AKHIR DARI PERUBAHAN === */
+
+        .subtitle { font-size: clamp(1.1rem, 2vw, 1.3rem); color: rgba(255, 255, 255, 0.7); line-height: 1.6; max-width: 600px; }
+        .content-right, .tomato-container { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; }
+        .tomato-3d-model { width: 400px; height: 400px; outline: none; }
+        .rotating-text-container { position: absolute; width: 500px; height: 500px; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: rotateContainer 30s linear infinite; pointer-events: none; }
+        .rotating-text {position: absolute;color: rgba(255, 255, 255, 0.8); /* Sedikit lebih terang agar shadow terlihat */font-size: 18px;font-weight: 600;pointer-events: none;transition: color 0.3s, text-shadow 0.3s; /* Transisi halus *//* PERUBAHAN: Tambahkan text-shadow untuk efek es yang lembut */
+                        text-shadow: 0 0 4px rgba(255, 255, 255, 0.5), 0 0 10px rgba(175, 238, 238, 0.4);}
+        .rotating-text:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); } .rotating-text:nth-child(2) { top: 15%; right: 15%; transform: rotate(45deg); } .rotating-text:nth-child(3) { top: 50%; right: 0; transform: translateY(-50%) rotate(90deg); } .rotating-text:nth-child(4) { bottom: 15%; right: 15%; transform: rotate(135deg); } .rotating-text:nth-child(5) { bottom: 0; left: 50%; transform: translateX(-50%) rotate(180deg); } .rotating-text:nth-child(6) { bottom: 15%; left: 15%; transform: rotate(225deg); } .rotating-text:nth-child(7) { top: 50%; left: 0; transform: translateY(-50%) rotate(270deg); } .rotating-text:nth-child(8) { top: 15%; left: 15%; transform: rotate(315deg); }
+        @keyframes rotateContainer { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        .particle { position: absolute; width: 4px; height: 4px; background: rgba(255, 255, 255, 0.3); border-radius: 50%; animation: particleFloat 6s linear infinite; }
+        @keyframes particleFloat { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; } }
+        .footer {
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+        .social-links a {
+            color: var(--text-color-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+        .social-links a:hover {
+            color: var(--text-color);
+        }
+
+        /* --- CSS BARU UNTUK IKON SVG --- */
+        .social-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor; /* Membuat warna SVG mengikuti warna teks tautan */
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <nav class="navbar">
+        <div class="nav-items">
+            <a href="index.html" class="nav-item active">
+                <i class="material-icons nav-icon">home</i>
+                <span>Home</span>
+            </a>
+            <a href="predict.html" class="nav-item">
+                <i class="material-icons nav-icon">search</i>
+                <span>Predict</span>
+            </a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="content-left">
+            <h1 class="main-title">Welcome to the Future of Tomato Cultivation</h1>
+            <p class="subtitle">Explore the fascinating worlds of tomatoes. Learn about their importance, nutritional value, and common diseases that affect their growth. Stay informed with latest research and insights.</p>
+        </div>
+        <div class="content-right">
+            <div class="tomato-container">
+                <div class="tomato-3d-model" id="tomato-viewer"></div>
+                <div class="rotating-text-container">
+                    <div class="rotating-text">Tomato</div>
+                    <div class="rotating-text">Tomate</div>
+                    <div class="rotating-text">トマト</div>
+                    <div class="rotating-text">토마토</div>
+                    <div class="rotating-text">Помидор</div>
+                    <div class="rotating-text">طماطم</div>
+                    <div class="rotating-text">番茄</div>
+                    <div class="rotating-text">Pomodoro</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="script.js"></script>
+    <footer class="footer">
+    <div class="social-links">
+        <a href="https://github.com/bisat19" target="_blank" rel="noopener noreferrer" title="GitHub">
+            <svg class="social-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+                <path d="M17.791,46.836C18.502,46.53,19,45.823,19,45v-5.4c0-0.197,0.016-0.402,0.041-0.61C19.027,38.994,19.014,38.997,19,39 c0,0-3,0-3.6,0c-1.5,0-2.8-0.6-3.4-1.8c-0.7-1.3-1-3.5-2.8-4.7C8.9,32.3,9.1,32,9.7,32c0.6,0.1,1.9,0.9,2.7,2c0.9,1.1,1.8,2,3.4,2 c2.487,0,3.82-0.125,4.622-0.555C21.356,34.056,22.649,33,24,33v-0.025c-5.668-0.182-9.289-2.066-10.975-4.975 c-3.665,0.042-6.856,0.405-8.677,0.707c-0.058-0.327-0.108-0.656-0.151-0.987c1.797-0.296,4.843-0.647,8.345-0.714 c-0.112-0.276-0.209-0.559-0.291-0.849c-3.511-0.178-6.541-0.039-8.187,0.097c-0.02-0.332-0.047-0.663-0.051-0.999 c1.649-0.135,4.597-0.27,8.018-0.111c-0.079-0.5-0.13-1.011-0.13-1.543c0-1.7,0.6-3.5,1.7-5c-0.5-1.7-1.2-5.3,0.2-6.6 c2.7,0,4.6,1.3,5.5,2.1C21,13.4,22.9,13,25,13s4,0.4,5.6,1.1c0.9-0.8,2.8-2.1,5.5-2.1c1.5,1.4,0.7,5,0.2,6.6c1.1,1.5,1.7,3.2,1.6,5 c0,0.484-0.045,0.951-0.11,1.409c3.499-0.172,6.527-0.034,8.204,0.102c-0.002,0.337-0.033,0.666-0.051,0.999 c-1.671-0.138-4.775-0.28-8.359-0.089c-0.089,0.336-0.197,0.663-0.325,0.98c3.546,0.046,6.665,0.389,8.548,0.689 c-0.043,0.332-0.093,0.661-0.151,0.987c-1.912-0.306-5.171-0.664-8.879-0.682C35.112,30.873,31.557,32.75,26,32.969V33 c2.6,0,5,3.9,5,6.6V45c0,0.823,0.498,1.53,1.209,1.836C41.37,43.804,48,35.164,48,25C48,12.318,37.683,2,25,2S2,12.318,2,25 C2,35.164,8.63,43.804,17.791,46.836z"></path>
+            </svg>
+            <span>bisat19</span>
+        </a>
+
+        <a href="https://www.linkedin.com/in/abisatya-hastarangga-pradana-bab13b244/" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+            <svg class="social-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M19,3H5C3.895,3,3,3.895,3,5v14c0,1.105,0.895,2,2,2h14c1.105,0,2-0.895,2-2V5C21,3.895,20.105,3,19,3z M9,17H6.477v-7H9 V17z M7.694,8.717c-0.771,0-1.286-0.514-1.286-1.2s0.514-1.2,1.371-1.2c0.771,0,1.286,0.514,1.286,1.2S8.551,8.717,7.694,8.717z M18,17h-2.442v-3.826c0-1.058-0.651-1.302-0.895-1.302s-1.058,0.163-1.058,1.302c0,0.163,0,3.826,0,3.826h-2.523v-7h2.523v0.977 C13.93,10.407,14.581,10,15.802,10C17.023,10,18,10.977,18,13.174V17z"></path>
+            </svg>
+            <span>Abisatya Hastarangga</span>
+        </a>
+    </div>
+</footer>
+</body>
+</html>
